@@ -348,8 +348,8 @@ if [[ $(/usr/bin/arch) == "arm64" ]]; then
         rosetta2=no
     fi
 fi
-VERSION="10.9beta"
-VERSIONDATE="2025-12-23"
+VERSION="10.9custom"
+VERSIONDATE="2026-12-24"
 
 # MARK: Functions
 
@@ -1552,6 +1552,20 @@ valuesfromarguments)
     ;;
 
 # label descriptions start here
+antigravity)
+    # Google Antigravity. The download page lists versioned DMG links; take the current one for this Mac's chip (fixed 24DEC2026).
+    name="Antigravity"
+    type="dmg"
+    if [[ $(arch) == "arm64" ]]; then
+        antigravityPlatform="darwin-arm"
+    elif [[ $(arch) == "i386" ]]; then
+        antigravityPlatform="darwin-x64"
+    fi
+    downloadURL=$(curl -fsL "https://antigravity.google/download" | grep -oE "https://storage.googleapis.com/antigravity-public/antigravity-hub/[^\"' ]+/${antigravityPlatform}/Antigravity\.dmg" | head -1)
+    appNewVersion=$(echo "$downloadURL" | sed -E 's|.*/antigravity-hub/([0-9.]+)-.*|\1|')
+    expectedTeamID="EQHXZ8M8AV"
+    blockingProcesses=( "Antigravity" )
+    ;;
 codexbar)
     name="CodexBar"
     type="zip"
@@ -1561,12 +1575,40 @@ codexbar)
                   | grep -oEi "https://github.com/steipete/CodexBar/releases/download/[^\"]+CodexBar-macos-universal-[0-9.]+\.zip")
     expectedTeamID="Y5PE65HELJ" # Replace with the actual 10-character Team ID
     ;;
+freelens)
+    # Freelens. Adds the required name and an Intel build (fixed 24DEC2026).
+    name="Freelens"
+    type="pkg"
+    packageID="app.freelens.Freelens"
+    if [[ $(arch) == "arm64" ]]; then
+        archiveName="Freelens-[0-9.]*-macos-arm64.pkg"
+    elif [[ $(arch) == "i386" ]]; then
+        archiveName="Freelens-[0-9.]*-macos-amd64.pkg"
+    fi
+    downloadURL="$(downloadURLFromGit freelensapp freelens)"
+    appNewVersion="$(versionFromGit freelensapp freelens)"
+    expectedTeamID="TFR6NT55MB"
+    ;;
 gemini)
     name="Gemini"
     type="dmg"
     downloadURL="https://dl.google.com/release2/j33ro/release/Gemini.dmg"
     appNewVersion=""
     expectedTeamID="EQHXZ8M8AV"
+    ;;
+goosedesktop)
+    # Goose desktop app. The project moved from block/goose to aaif-goose/goose and renamed its Mac files (fixed 24DEC2026).
+    name="Goose"
+    type="zip"
+    if [[ $(arch) == "arm64" ]]; then
+        archiveName="Goose-darwin-arm64.zip"
+    elif [[ $(arch) == "i386" ]]; then
+        archiveName="Goose-darwin-x64.zip"
+    fi
+    downloadURL=$(downloadURLFromGit aaif-goose goose)
+    appNewVersion=$(versionFromGit aaif-goose goose)
+    expectedTeamID="5N2JF58U87"
+    blockingProcesses=( "Goose" )
     ;;
 macwhisper)
     name="MacWhisper"
@@ -1594,6 +1636,43 @@ opencode)
     fi
     appNewVersion=$(versionFromGit anomalyco opencode)
     expectedTeamID="5NZ4Q7NXJ4"
+    ;;
+orca)
+    # Orca (Stably AI). Local-only pilot, see ITSM-2508.
+    name="Orca"
+    type="dmg"
+    if [[ $(arch) == "arm64" ]]; then
+        archiveName="orca-macos-arm64.dmg"
+    elif [[ $(arch) == "i386" ]]; then
+        archiveName="orca-macos-x64.dmg"
+    fi
+    downloadURL=$(downloadURLFromGit stablyai orca)
+    appNewVersion=$(versionFromGit stablyai orca)
+    expectedTeamID="6CX3WHS9HZ"
+    blockingProcesses=( "Orca" )
+    ;;
+paper)
+    name="Paper"
+    type="dmg"
+    downloadURL="https://download.paper.design/mac/dmg/arm64"
+    expectedTeamID="PA579U484X"
+    blockingProcesses=( "Paper" )
+    ;;
+superlogicalrex)
+    # Rex terminal (Superlogical, Inc.). Opt-in pilot only; conditions C1-C10 in the Rex security assessment (ITSM-2467).
+    # Reads the vendor's Sparkle feed; the newest release is the first item.
+    name="Rex"
+    type="dmg"
+    if [[ $(arch) == "arm64" ]]; then
+        rexFeedURL="https://dl.superlogical.com/public/rex-app/stable-arm64/appcast.xml"
+    elif [[ $(arch) == "i386" ]]; then
+        rexFeedURL="https://dl.superlogical.com/public/rex-app/stable-x86_64/appcast.xml"
+    fi
+    rexFeed=$(curl -fsL "$rexFeedURL")
+    downloadURL=$(echo "$rexFeed" | xpath '(//rss/channel/item)[1]/enclosure/@url' 2>/dev/null | cut -d '"' -f 2)
+    appNewVersion=$(echo "$rexFeed" | xpath '(//rss/channel/item)[1]/sparkle:shortVersionString/text()' 2>/dev/null)
+    expectedTeamID="AG92C3PT77"
+    blockingProcesses=( "Rex" )
     ;;
 *)
     # unknown label
