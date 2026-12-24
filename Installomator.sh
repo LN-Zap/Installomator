@@ -1651,13 +1651,6 @@ orca)
     expectedTeamID="6CX3WHS9HZ"
     blockingProcesses=( "Orca" )
     ;;
-paper)
-    name="Paper"
-    type="dmg"
-    downloadURL="https://download.paper.design/mac/dmg/arm64"
-    expectedTeamID="PA579U484X"
-    blockingProcesses=( "Paper" )
-    ;;
 superlogicalrex)
     # Rex terminal (Superlogical, Inc.). Opt-in pilot only; conditions C1-C10 in the Rex security assessment (ITSM-2467).
     # Reads the vendor's Sparkle feed; the newest release is the first item.
